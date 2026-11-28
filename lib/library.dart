@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'downloader.dart';
+import 'files.dart';
 import 'models.dart';
 
 /// La libreria offline: brani e playlist, salvati in `library.json` accanto ai
@@ -158,14 +159,8 @@ class Library extends ChangeNotifier {
       ..addEntries(_tracks.map((t) => MapEntry(t.id, t)));
   }
 
-  /// Scrittura atomica: file temporaneo + rename, così un crash a metà non
-  /// lascia mai un `library.json` troncato.
-  Future<void> _write() async {
-    final tmp = dir.file('library.json.tmp');
-    await tmp.writeAsString(jsonEncode({
-      'tracks': [for (final t in _tracks) t.toJson()],
-      'playlists': [for (final p in playlists) p.toJson()],
-    }));
-    await tmp.rename(dir.file('library.json').path);
-  }
+  Future<void> _write() => writeJsonAtomic(dir.file('library.json'), {
+        'tracks': [for (final t in _tracks) t.toJson()],
+        'playlists': [for (final p in playlists) p.toJson()],
+      });
 }

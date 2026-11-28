@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'downloads.dart';
 import 'library.dart';
 import 'player.dart';
+import 'server_settings.dart';
 
 /// Indici delle tab della barra in basso.
 abstract final class Tabs {
@@ -21,6 +22,7 @@ class AppScope extends InheritedWidget {
     required this.library,
     required this.player,
     required this.downloads,
+    required this.server,
     required this.tab,
     required this.themeMode,
     required super.child,
@@ -29,6 +31,9 @@ class AppScope extends InheritedWidget {
   final Library library;
   final PlayerController player;
   final DownloadManager downloads;
+
+  /// Indirizzo e chiave del server dei download (usato solo se `downloadsViaServer`).
+  final ServerSettings server;
 
   /// Tab selezionata nella barra in basso (vedi `Tabs`).
   final ValueNotifier<int> tab;

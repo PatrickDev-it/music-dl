@@ -27,3 +27,7 @@ migrate_working_dir/
 sinapsi.json
 .sinapsi/
 .github/copilot-instructions.md
+
+# Il server dei download non è pubblico (decisione dell'utente, 2026-11-28): ha un suo repository git
+# privato nella sua cartella. Qui va pubblicata solo l'area client.
+/server/

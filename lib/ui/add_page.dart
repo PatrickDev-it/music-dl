@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../app_scope.dart';
+import '../downloader.dart' show downloadsViaServer;
 import '../downloads.dart';
+import 'server_sheet.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -40,7 +42,14 @@ class _AddPageState extends State<AddPage> {
       setState(() => _error = 'Incolla un link di YouTube');
       return;
     }
-    AppScope.of(context).downloads.start(url);
+    final scope = AppScope.of(context);
+    if (downloadsViaServer && !scope.server.configured) {
+      // Il link resta nel campo: configurato il server, basta ripremere.
+      setState(() => _error = 'Prima configura il server dei download');
+      showServerSheet(context);
+      return;
+    }
+    scope.downloads.start(url);
     setState(() {
       _controller.clear();
       _error = null;
@@ -55,6 +64,7 @@ class _AddPageState extends State<AddPage> {
       child: ListView(children: [
         const PageHeader('Aggiungi musica',
             subtitle: 'Incolla un link YouTube: l\'audio resta sul dispositivo.'),
+        if (downloadsViaServer) const ServerCard(),
         Padding(
           padding: const EdgeInsets.fromLTRB(Gap.m, Gap.m, Gap.m, Gap.s),
           child: TextField(

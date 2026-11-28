@@ -1,7 +1,11 @@
 import 'dart:io';
 
-import 'explode_downloader.dart';
+import 'remote_downloader.dart';
+import 'server_settings.dart';
+import 'youtube_link.dart';
 import 'ytdlp_downloader.dart';
+
+export 'files.dart' show DirectoryFile;
 
 /// Errore leggibile dall'utente (link non valido, rete assente, yt-dlp mancante...).
 class DownloadException implements Exception {
@@ -47,11 +51,16 @@ abstract interface class AudioDownloader {
   });
 }
 
-/// Unico punto in cui si sceglie come si scarica, per piattaforma:
-/// su desktop esiste yt-dlp, su iOS/Android no (vedi rfc/001).
-AudioDownloader createDownloader() =>
-    Platform.isWindows ? YtDlpDownloader() : ExplodeDownloader();
+/// L'id del video a cui punta [url]: lo stesso controllo per ogni downloader.
+String requireVideoId(String url) =>
+    youtubeVideoId(url) ??
+    (throw DownloadException('Questo non sembra il link di un video di YouTube.'));
 
-extension DirectoryFile on Directory {
-  File file(String name) => File('$path${Platform.pathSeparator}$name');
-}
+/// Se i download passano dal server (rfc/002): sempre su telefono, su Windows no, dove c'è yt-dlp.
+/// `--dart-define=MUSICDL_SERVER=true` lo forza anche su Windows, per provare il server dal banco.
+bool get downloadsViaServer =>
+    !Platform.isWindows || const bool.fromEnvironment('MUSICDL_SERVER');
+
+/// Unico punto in cui si sceglie come si scarica, per piattaforma (vedi rfc/001, rfc/002).
+AudioDownloader createDownloader(ServerSettings server) =>
+    downloadsViaServer ? RemoteDownloader(server) : YtDlpDownloader();

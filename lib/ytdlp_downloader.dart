@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'downloader.dart';
+import 'youtube_link.dart';
 
 final _percent = RegExp(r'\[download\]\s+(\d+(?:\.\d+)?)%');
 
@@ -41,12 +42,13 @@ class YtDlpDownloader implements AudioDownloader {
     void Function(double progress) onProgress, {
     void Function(String title)? onTitle,
   }) async {
-    final info = await _info(url);
+    final link = youtubeWatchUrl(requireVideoId(url));
+    final info = await _info(link);
     final id = info['id'] as String;
     final title = info['title'] as String? ?? id;
     onTitle?.call(title);
     try {
-      await _fetch(ytDlpDownloadArgs(url, dir, id), onProgress);
+      await _fetch(ytDlpDownloadArgs(link, dir, id), onProgress);
     } on DownloadException {
       _removePartials(dir, id);
       rethrow;

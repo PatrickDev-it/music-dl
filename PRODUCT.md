@@ -26,7 +26,7 @@ Un lettore musicale locale e senza account il cui "negozio" è un link incollato
 
 ## Operating Context
 
-- Download sul telefono con youtube_explode_dart (m4a); su Windows con yt-dlp (mp3), dietro un'unica interfaccia.
+- Download sul telefono attraverso il server dei download (yt-dlp via Tor su una VPS, m4a); su Windows con yt-dlp locale (mp3), dietro un'unica interfaccia.
 - File e `library.json` in Application Support; i file sono salvati per nome, non per percorso.
 - Interfaccia in italiano.
 

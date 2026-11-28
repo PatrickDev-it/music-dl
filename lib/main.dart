@@ -10,6 +10,7 @@ import 'downloader.dart';
 import 'downloads.dart';
 import 'library.dart';
 import 'player.dart';
+import 'server_settings.dart';
 import 'ui/shell.dart';
 import 'ui/theme.dart';
 
@@ -24,10 +25,12 @@ Future<void> main() async {
     );
   }
   final library = await Library.open();
+  final server = await ServerSettings.open();
   runApp(MusicApp(
     library: library,
     player: PlayerController(library),
-    downloads: DownloadManager(library, createDownloader()),
+    downloads: DownloadManager(library, createDownloader(server)),
+    server: server,
     tab: ValueNotifier(Tabs.home),
     themeMode: ValueNotifier(ThemeMode.system),
   ));
@@ -39,6 +42,7 @@ class MusicApp extends StatelessWidget {
     required this.library,
     required this.player,
     required this.downloads,
+    required this.server,
     required this.tab,
     required this.themeMode,
   });
@@ -46,6 +50,7 @@ class MusicApp extends StatelessWidget {
   final Library library;
   final PlayerController player;
   final DownloadManager downloads;
+  final ServerSettings server;
   final ValueNotifier<int> tab;
   final ValueNotifier<ThemeMode> themeMode;
 
@@ -54,6 +59,7 @@ class MusicApp extends StatelessWidget {
         library: library,
         player: player,
         downloads: downloads,
+        server: server,
         tab: tab,
         themeMode: themeMode,
         child: ValueListenableBuilder<ThemeMode>(

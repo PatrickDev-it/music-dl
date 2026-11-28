@@ -1,0 +1,5 @@
+# Quello che gira su Linux (runner macOS, script) resta LF anche in un checkout Windows con
+# core.autocrlf=true: uno script in CRLF si rompe (`sh` non accetta `\r`).
+# I blob sono già LF; queste righe cambiano solo come git scrive il working tree e gli archivi.
+*.sh text eol=lf
+.github/workflows/*.yml text eol=lf
