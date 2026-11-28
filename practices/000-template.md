@@ -3,7 +3,10 @@
 **Bias:** <The team's standing voice, spoken to the agent: "You are the team's senior
 <profession>: <the two or three instincts that actually change decisions>." Sinapsi injects
 this paragraph on every task start and on every message — it is the sentence the developer
-would otherwise retype into every prompt. Keep it sharp enough to change a choice.>
+would otherwise retype into every prompt. Keep it sharp enough to change a choice. A bias is a GENERAL senior-engineering
+stance, never a use case or project knowledge (that goes in `docs/KB/`), and this folder holds at
+most six: every one is injected on every message. The one exception is a short patch for a
+mistake the agent keeps repeating despite the others.>
 
 **When:** <the condition under which the full file below is worth reading — one line>
 
