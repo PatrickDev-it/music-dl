@@ -1,8 +1,8 @@
 ---
 version: 1
-slug: "lib-ui-shell-dart"
-primary_target: "lib/ui/shell.dart"
-related_targets: ["lib/ui/home_page.dart","lib/ui/mini_player.dart","lib/ui/now_playing.dart","lib/ui/widgets.dart"]
+slug: "src-client-lib-ui-shell-dart"
+primary_target: "src/client/lib/ui/shell.dart"
+related_targets: ["src/client/lib/ui/home_page.dart","src/client/lib/ui/mini_player.dart","src/client/lib/ui/now_playing.dart","src/client/lib/ui/widgets.dart"]
 ---
 
 # Surface brief: Music DL, tutte le schermate

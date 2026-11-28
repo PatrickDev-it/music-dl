@@ -116,7 +116,7 @@
     ],
     "dos": [
       "Do tenere il rosso solo per lo stato attivo o selezionato, sempre affiancato da un secondo segnale.",
-      "Do prendere ogni colore, raggio e spaziatura da AppPalette, Radii e Gap in lib/ui/theme.dart.",
+      "Do prendere ogni colore, raggio e spaziatura da AppPalette, Radii e Gap in src/client/lib/ui/theme.dart.",
       "Do usare FloatingPill per ogni nuovo elemento flottante.",
       "Do lasciare che le copertine portino il colore, con testo bianco su sfumatura scura.",
       "Do dare ai segnali non testuali almeno 3:1 sul fondo.",

@@ -3,6 +3,8 @@
 App Flutter per ascoltare offline la musica scaricata da YouTube: libreria, playlist, player.
 Gira su Windows (banco di prova), Android e iPhone.
 
+L'app sta in `src/client/`: `flutter run`, `flutter test` e `flutter analyze` si lanciano da lì.
+
 ## IPA per iPhone
 
 La build iOS si fa su un runner macOS di GitHub; non serve un Mac.
