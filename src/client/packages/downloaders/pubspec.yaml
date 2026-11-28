@@ -1,0 +1,18 @@
+name: downloaders
+description: "Come arriva l'audio: yt-dlp sul PC o il server dei download (rfc/002), e il parser dei link."
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.6
+  music_library:
+    path: ../music_library
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

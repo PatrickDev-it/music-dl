@@ -1,0 +1,19 @@
+name: library_ui
+description: "Copertine, righe dei brani e menu sulla libreria, condivisi dalle schermate."
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  scoped:
+    path: ../scoped
+  design:
+    path: ../design
+  music_library:
+    path: ../music_library
+  playback:
+    path: ../playback

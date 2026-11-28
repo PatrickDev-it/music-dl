@@ -1,0 +1,15 @@
+name: playback
+description: "Coda di riproduzione sopra just_audio."
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  just_audio: ^0.10.6
+  just_audio_background: ^0.0.1-beta.17
+  music_library:
+    path: ../music_library

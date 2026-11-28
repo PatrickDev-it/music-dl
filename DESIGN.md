@@ -134,7 +134,7 @@ Il carattere è calmo e molto arrotondato: raggi grandi (14/20/28 e pillole pien
 
 ## Colors
 
-Neutri puri più un solo rosso. Ogni valore sta in `src/client/lib/ui/theme.dart` (AppPalette chiaro e scuro); nessun hex fuori da lì.
+Neutri puri più un solo rosso. Ogni valore sta in `src/client/packages/design/lib/src/theme.dart` (AppPalette chiaro e scuro); nessun hex fuori da lì.
 
 ### Primary
 - **Rosso Attivo** (chiaro #C9231F, scuro #FF5C54): testo e icone attivi sul fondo (titolo del brano in riproduzione, shuffle e ripetizione attivi, anello di avanzamento del mini player, tab "+" selezionata). Su capsula chiara si usa il rosso scuro `chip-accent` (#C9231F) anche in tema scuro, perché la capsula è bianca.
@@ -248,7 +248,7 @@ Disco 88px su superficie con icona 40px, titolo 20/700, messaggio attenuato, azi
 
 ### Do:
 - **Do** tenere il rosso solo per lo stato attivo o selezionato, sempre affiancato da un secondo segnale (forma, icona, puntino).
-- **Do** prendere ogni colore, raggio e spaziatura da `AppPalette`, `Radii` e `Gap` in `src/client/lib/ui/theme.dart`; chiaro e scuro devono restare coerenti.
+- **Do** prendere ogni colore, raggio e spaziatura da `AppPalette`, `Radii` e `Gap` in `src/client/packages/design/lib/src/theme.dart`; chiaro e scuro devono restare coerenti.
 - **Do** usare per ogni nuovo elemento flottante `FloatingPill` (vetro, filetto, ombra solo in chiaro).
 - **Do** lasciare che le copertine portino il colore e mettere il testo su foto in bianco con sfumatura scura sotto.
 - **Do** dare ai segnali non testuali (puntini vuoti, tracce) almeno 3:1 sul fondo.

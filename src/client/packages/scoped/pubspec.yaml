@@ -1,0 +1,11 @@
+name: scoped
+description: "Un valore per tipo a disposizione di un sottoalbero di widget."
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter

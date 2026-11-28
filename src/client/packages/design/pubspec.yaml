@@ -1,0 +1,13 @@
+name: design
+description: "Tema chiaro e scuro, misure e widget visivi dell'app: nessun dato."
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.13.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  scoped:
+    path: ../scoped

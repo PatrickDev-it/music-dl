@@ -25,6 +25,8 @@ MOVED = {
     'analysis_options.yaml': 'src/client/analysis_options.yaml', 'server': 'src/server',
 }
 OLD_PATH = re.compile(r'(?<![\w./-])(%s)/' % '|'.join(re.escape(k) for k in MOVED if '.' not in k))
+# A path into an area named from outside it must exist: the areas move inside too (rfc/003 step 5).
+AREA_PATH = re.compile(r'(?<![\w./-])src/[\w./-]*[\w/]')
 # A workflow that runs inside an area names that area's paths, not the root's.
 RUNS_IN_AREA = re.compile(r'working-directory:\s*src/')
 CHECK_BLOCK = re.compile(r'^```check\n(.*?)^```', re.S | re.M)
@@ -64,6 +66,12 @@ def tripwire() -> list[str]:
         for number, line in enumerate(text.splitlines(), 1):
             for match in OLD_PATH.finditer(line):
                 found.append(f'{name}:{number}: {match.group(0)} is now {MOVED[match.group(1)]}/')
+            for match in AREA_PATH.finditer(line):
+                target = match.group(0)
+                area = ROOT / '/'.join(target.split('/')[:2])
+                # An area missing from this checkout (the private server) cannot be checked from here.
+                if area.is_dir() and not (ROOT / target).exists():
+                    found.append(f'{name}:{number}: {target} does not exist')
     return found
 
 

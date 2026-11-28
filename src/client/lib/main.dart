@@ -5,14 +5,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 
-import 'app_scope.dart';
-import 'downloader.dart';
-import 'downloads.dart';
-import 'library.dart';
-import 'player.dart';
-import 'server_settings.dart';
-import 'ui/shell.dart';
-import 'ui/theme.dart';
+import 'package:design/design.dart';
+import 'package:downloaders/downloaders.dart';
+import 'package:music_library/music_library.dart';
+import 'package:playback/playback.dart';
+import 'package:scoped/scoped.dart';
+
+import 'shell.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,7 +30,6 @@ Future<void> main() async {
     player: PlayerController(library),
     downloads: DownloadManager(library, createDownloader(server)),
     server: server,
-    tab: ValueNotifier(Tabs.home),
     themeMode: ValueNotifier(ThemeMode.system),
   ));
 }
@@ -43,7 +41,6 @@ class MusicApp extends StatelessWidget {
     required this.player,
     required this.downloads,
     required this.server,
-    required this.tab,
     required this.themeMode,
   });
 
@@ -51,33 +48,35 @@ class MusicApp extends StatelessWidget {
   final PlayerController player;
   final DownloadManager downloads;
   final ServerSettings server;
-  final ValueNotifier<int> tab;
+
+  /// Tema chiaro/scuro: parte dal sistema, il tondo della Home lo cambia per la
+  /// sessione (non viene salvato).
   final ValueNotifier<ThemeMode> themeMode;
 
   @override
-  Widget build(BuildContext context) => AppScope(
-        library: library,
-        player: player,
-        downloads: downloads,
-        server: server,
-        tab: tab,
-        themeMode: themeMode,
-        child: ValueListenableBuilder<ThemeMode>(
-          valueListenable: themeMode,
-          builder: (context, mode, _) => MaterialApp(
-            title: 'Music DL',
-            debugShowCheckedModeBanner: false,
-            theme: buildTheme(Brightness.light),
-            darkTheme: buildTheme(Brightness.dark),
-            themeMode: mode,
-            // Su desktop il mouse non trascina le liste: senza, il carosello della Home
-            // sarebbe irraggiungibile sul banco di prova Windows. Sul telefono non cambia nulla.
-            scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: PointerDeviceKind.values.toSet()),
-            builder: (context, child) => _SystemBars(child: child!),
-            home: const Shell(),
-          ),
-        ),
-      );
+  Widget build(BuildContext context) {
+    Widget app = ValueListenableBuilder<ThemeMode>(
+      valueListenable: themeMode,
+      builder: (context, mode, _) => MaterialApp(
+        title: 'Music DL',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        themeMode: mode,
+        // Su desktop il mouse non trascina le liste: senza, il carosello della Home
+        // sarebbe irraggiungibile sul banco di prova Windows. Sul telefono non cambia nulla.
+        scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+        builder: (context, child) => _SystemBars(child: child!),
+        home: const Shell(),
+      ),
+    );
+    // I servizi dell'app, ognuno raggiungibile per tipo da qualsiasi schermata (vedi Scoped).
+    app = Scoped<Library>(value: library, child: app);
+    app = Scoped<PlayerController>(value: player, child: app);
+    app = Scoped<DownloadManager>(value: downloads, child: app);
+    app = Scoped<ServerSettings>(value: server, child: app);
+    return Scoped<ValueNotifier<ThemeMode>>(value: themeMode, child: app);
+  }
 }
 
 /// Icone della barra di stato scure sul chiaro e chiare sullo scuro, sotto
