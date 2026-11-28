@@ -30,4 +30,4 @@ sinapsi.json
 
 # Il server dei download non è pubblico (decisione dell'utente, 2026-11-28): ha un suo repository git
 # privato nella sua cartella. Qui va pubblicata solo l'area client.
-/server/
+/src/server/
