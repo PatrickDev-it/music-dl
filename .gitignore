@@ -1,0 +1,29 @@
+.sinapsi/graph.plasmai
+.sinapsi/.watcher
+.sinapsi/.tree-seen
+.sinapsi/journal
+.sinapsi/project-map.md
+.sinapsi/index*.scip
+.sinapsi/.pending-*
+.sinapsi/workspace/
+
+# Flutter
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+.pub/
+migrate_working_dir/
+
+# Strumenti dell'agente e dell'IDE: configurati su questa macchina (percorsi locali,
+# memoria di lavoro), non fanno parte dell'app e il repository è pubblico.
+.claude/
+.codex/
+.gemini/
+.idea/
+*.iml
+.mcp.json
+sinapsi.json
+.sinapsi/
+.github/copilot-instructions.md
