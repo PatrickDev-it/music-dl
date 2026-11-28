@@ -72,3 +72,23 @@ Every pack carries four lines. Read them independently; none implies another:
 - `STRUCTURE` → compiler-resolved relationships. `absent` means unknown, not none.
 - `FRESHNESS` → index staleness.
 <!-- sinapsi:end -->
+
+## Il codice
+
+Ogni prodotto è un'**area** sotto `src/`, con un `AREA.md` (cosa possiede, superficie,
+dipendenze, comandi). `python check.py` esegue i controlli di ogni area presente e cerca
+percorsi morti fuori da `src/`; un'area si apre e si prova dalla sua cartella. Nessun `../`
+tra aree. La struttura e il perché: rfc/003.
+
+- `src/client/` — l'app Flutter, **pubblica**. Foglie in `src/client/packages/` (pacchetti del
+  workspace pub, superficie in `src/client/packages/<nome>/lib/<nome>.dart`), slice in `src/client/lib/features/`,
+  shell in `src/client/lib/main.dart` e `src/client/lib/shell.dart`.
+  `src/client/test/architecture_test.dart` fa rispettare le direzioni: un arco nuovo tra slice
+  si dichiara nel test, uno tra foglie nel pubspec della foglia. Un pezzo diventa foglia solo
+  quando ha un secondo consumatore.
+- `src/server/` — il server dei download, **repository git privato a sé**, ignorato da questo.
+  Non va mai aggiunto qui né pubblicato. L'indice di Sinapsi segue il `.gitignore` e non lo
+  vede: lì si cerca nel filesystem.
+
+Sessioni e RFC scritte prima di rfc/003 citano i percorsi vecchi (tutto alla radice):
+la mappa verso quelli nuovi è in `lessons`.
