@@ -1,6 +1,9 @@
 import 'dart:io';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:just_image/just_image.dart';
 import 'package:music_library/music_library.dart';
 
 DownloadedAudio audio(String id, {String? thumb}) => DownloadedAudio(
@@ -32,6 +35,55 @@ void main() {
 
   setUp(() => dir = Directory.systemTemp.createTempSync('music_dl_test'));
   tearDown(() => dir.deleteSync(recursive: true));
+
+  // PNG 160×90 reale, gradiente RGB deterministico.
+  Future<Uint8List> imageBytes() async => base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAKAAAABaCAIAAACwpMoFAAAA/klEQVR4nO3RAQkAIADEwJ/YP7NYYwyuwbGNEaTuDr84cyoYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnErGLeCcSsYt4JxKxi3gnF7YYA69hLb/R0AAAAASUVORK5CYII=');
+
+  test('la cover del server viene salvata identica senza ricodifica', () async {
+    final original = Uint8List.fromList(ascii.encode('RIFF1234WEBPpicture'));
+    final lib = await Library.open(dir: dir);
+    await lib.add(DownloadedAudio(id: 'a', title: 't', artist: 'x', duration: Duration.zero,
+        audioFile: 'a.m4a', coverBytes: original, thumbnailUrls: ['http://127.0.0.1:1/unused']));
+    expect(await lib.coverFile(lib.byId('a')!)!.readAsBytes(), original);
+  });
+
+  test('modifiche e tag persistono e restano nei riferimenti alle playlist', () async {
+    final lib = await Library.open(dir: dir);
+    await lib.add(audio('a'));
+    final playlist = await lib.createPlaylist('P');
+    await lib.addToPlaylist(playlist, lib.byId('a')!);
+    await lib.updateTrack('a', title: ' Nuovo titolo ', artist: ' Nuovo artista ',
+        tags: [' jazz ', 'Jazz', ' live '], coverBytes: await imageBytes());
+    final track = lib.byId('a')!;
+    expect(track.title, 'Nuovo titolo');
+    expect(track.tags, ['jazz', 'live']);
+    expect(lib.tracksOf(playlist).single.artist, 'Nuovo artista');
+    final bytes = await lib.coverFile(track)!.readAsBytes();
+    expect(String.fromCharCodes(bytes.take(4)), 'RIFF');
+    expect(String.fromCharCodes(bytes.skip(8).take(4)), 'WEBP');
+    final info = await JustImage.info(BytesSource(bytes));
+    expect([info.width, info.height], [320, 180]);
+    final reopened = await Library.open(dir: dir);
+    expect(reopened.byId('a')!.tags, ['jazz', 'live']);
+    expect(reopened.byId('a')!.title, 'Nuovo titolo');
+    expect(await reopened.coverFile(reopened.byId('a')!)!.exists(), isTrue);
+    await reopened.add(audio('a'));
+    expect(reopened.byId('a')!.title, 'Nuovo titolo');
+    expect(reopened.byId('a')!.tags, ['jazz', 'live']);
+  });
+
+  test('copertina non valida non cancella dati o immagine precedente', () async {
+    final lib = await Library.open(dir: dir);
+    await lib.add(audio('a'));
+    await lib.updateTrack('a', title: 'Prima', artist: 'Artista', tags: [], coverBytes: await imageBytes());
+    final old = lib.byId('a')!;
+    await expectLater(lib.updateTrack('a', title: 'Dopo', artist: 'Artista', tags: [],
+        coverBytes: Uint8List.fromList([1, 2, 3])), throwsA(isA<Exception>()));
+    expect(lib.byId('a')!.title, 'Prima');
+    expect(lib.byId('a')!.coverFile, old.coverFile);
+    expect(await lib.coverFile(old)!.exists(), isTrue);
+  });
 
   test('la libreria sopravvive a una riapertura, con i file salvati per nome', () async {
     final lib = await Library.open(dir: dir);
@@ -88,13 +140,14 @@ void main() {
   });
 
   test('la cover usa il primo URL che risponde, saltando quelli che danno errore', () async {
+    final image = await imageBytes();
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
     server.listen((req) {
       if (req.uri.path == '/maxres.jpg') {
         req.response.statusCode = 404; // maxres non esiste per tutti i video
       } else {
-        req.response.add([1, 2, 3, 4]);
+        req.response.add(image);
       }
       req.response.close();
     });
@@ -110,8 +163,10 @@ void main() {
       thumbnailUrls: ['$base/maxres.jpg', '$base/medium.jpg'],
     ));
 
-    expect(lib.byId('a')!.coverFile, 'a.jpg');
-    expect(dir.file('a.jpg').readAsBytesSync(), [1, 2, 3, 4]);
+    final cover = lib.coverFile(lib.byId('a')!)!;
+    expect(cover.path, endsWith('.webp'));
+    final info = await JustImage.info(FileSource(cover));
+    expect([info.width, info.height], [320, 180]);
   });
 
   group('DownloadManager', () {

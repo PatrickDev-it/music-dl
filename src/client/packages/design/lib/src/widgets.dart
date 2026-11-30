@@ -1,8 +1,7 @@
-import 'dart:ui' show FontFeature, ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:scoped/scoped.dart';
 
+import 'glass_backdrop.dart';
 import 'theme.dart';
 
 /// 3:05 oppure 1:02:03.
@@ -47,6 +46,7 @@ class FloatingPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final shape = BorderRadius.circular(radius);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: shape,
@@ -54,13 +54,22 @@ class FloatingPill extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: shape,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: GlassBackdrop(
+          radius: radius,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: p.floating,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Color.alphaBlend(Colors.white.withValues(alpha: dark ? .055 : .08), p.floating),
+                  Color.alphaBlend(Colors.white.withValues(alpha: dark ? .01 : .015), p.floating),
+                ],
+              ),
               borderRadius: shape,
-              border: Border.all(color: p.hairline),
+              border: Border.all(color: dark
+                  ? Colors.white.withValues(alpha: .12)
+                  : p.hairline.withValues(alpha: .65)),
             ),
             // Le onde dei tocchi devono stare sopra il vetro, non sotto.
             child: Material(type: MaterialType.transparency, child: child),
@@ -71,8 +80,7 @@ class FloatingPill extends StatelessWidget {
   }
 }
 
-/// Sfondo sfumato e margini comuni alle pillole in basso: il contenuto svanisce
-/// sotto di loro invece di finire contro un bordo.
+/// Margini e area sicura comuni alle superfici di vetro galleggianti.
 class FloatingBars extends StatelessWidget {
   const FloatingBars({super.key, required this.child});
 
@@ -80,29 +88,14 @@ class FloatingBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bg = context.palette.bg;
-    return Stack(children: [
-      Positioned.fill(
-        child: IgnorePointer(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [bg.withValues(alpha: 0), bg.withValues(alpha: .92)],
-              ),
-            ),
-          ),
-        ),
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(Gap.m, 0, Gap.m, Gap.m),
+      child: Padding(
+        padding: const EdgeInsets.only(top: Gap.l),
+        child: child,
       ),
-      SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(Gap.m, Gap.l, Gap.m, Gap.s),
-          child: child,
-        ),
-      ),
-    ]);
+    );
   }
 }
 

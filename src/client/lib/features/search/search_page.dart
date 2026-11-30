@@ -36,7 +36,8 @@ class _SearchPageState extends State<SearchPage> {
               ? const []
               : library.tracks
                   .where((t) =>
-                      t.title.toLowerCase().contains(query) || t.artist.toLowerCase().contains(query))
+                      t.title.toLowerCase().contains(query) || t.artist.toLowerCase().contains(query) ||
+                      t.tags.any((tag) => tag.toLowerCase().contains(query)))
                   .toList();
           return CustomScrollView(slivers: [
             const SliverToBoxAdapter(child: PageHeader('Cerca')),
@@ -47,7 +48,7 @@ class _SearchPageState extends State<SearchPage> {
                   controller: _controller,
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
-                    hintText: 'Brani o artisti',
+                    hintText: 'Brani, artisti o tag',
                     prefixIcon: const Padding(padding: EdgeInsets.all(Gap.s), child: SearchGlyph()),
                     suffixIcon: query.isEmpty
                         ? null
@@ -67,7 +68,7 @@ class _SearchPageState extends State<SearchPage> {
                   icon: query.isEmpty ? Icons.search_rounded : Icons.search_off_rounded,
                   title: query.isEmpty ? 'Cerca nella tua musica' : 'Nessun risultato',
                   message: query.isEmpty
-                      ? 'Scrivi il titolo di un brano o il nome di un artista.'
+                      ? 'Scrivi un titolo, un artista o un tag.'
                       : 'Niente corrisponde a "${_controller.text.trim()}".',
                 ),
               )

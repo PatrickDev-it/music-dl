@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:music_library/music_library.dart';
 
@@ -49,7 +50,12 @@ class RemoteDownloader implements AudioDownloader {
     if (base == null || _settings.key.isEmpty) {
       throw DownloadException(serverErrorMessage('not_configured'));
     }
-    final client = ServerClient(base, _settings.key, timeout: timeout, resumeDelay: resumeDelay);
+    final client = ServerClient(
+      base,
+      _settings.key,
+      timeout: timeout,
+      resumeDelay: resumeDelay,
+    );
     final part = dir.file('$id.m4a.part');
     String? jobId;
     try {
@@ -65,8 +71,12 @@ class RemoteDownloader implements AudioDownloader {
         }
         onProgress(job.progress * _serverShare);
         if (job.state == ServerJobState.done) break;
-        if (job.state == ServerJobState.failed) throw ServerException(job.errorCode ?? 'failed');
-        if (!DateTime.now().isBefore(deadline)) throw const ServerException('timeout');
+        if (job.state == ServerJobState.failed) {
+          throw ServerException(job.errorCode ?? 'failed');
+        }
+        if (!DateTime.now().isBefore(deadline)) {
+          throw const ServerException('timeout');
+        }
         await Future<void>.delayed(pollEvery);
         try {
           job = await client.job(job.id);
@@ -77,9 +87,24 @@ class RemoteDownloader implements AudioDownloader {
       }
 
       final size = job.size;
-      if (size == null || size <= 0) throw const ServerException('bad_response');
-      await client.fetchAudio(job.id, part, size: size,
-          onBytes: (received) => onProgress(_serverShare + (1 - _serverShare) * received / size));
+      if (size == null || size <= 0) {
+        throw const ServerException('bad_response');
+      }
+      await client.fetchAudio(
+        job.id,
+        part,
+        size: size,
+        onBytes: (received) =>
+            onProgress(_serverShare + (1 - _serverShare) * received / size),
+      );
+      Uint8List? cover;
+      if (job.coverSize case final int coverSize) {
+        try {
+          cover = await client.fetchCover(job.id, coverSize);
+        } on ServerException {
+          // Una copertina non deve compromettere il download audio.
+        }
+      }
       final name = '$id.m4a';
       await part.rename(dir.file(name).path);
       return DownloadedAudio(
@@ -89,6 +114,7 @@ class RemoteDownloader implements AudioDownloader {
         duration: job.duration,
         audioFile: name,
         thumbnailUrls: job.thumbnails,
+        coverBytes: cover,
       );
     } on ServerException catch (e) {
       throw DownloadException(serverErrorMessage(e.code));
@@ -109,27 +135,38 @@ class RemoteDownloader implements AudioDownloader {
 /// Il testo per l'utente di ogni codice di errore del server o del trasporto: l'unico posto
 /// dove sono scritti, per i download e per la prova di connessione.
 String serverErrorMessage(String code) => switch (code) {
-      'not_configured' => 'Il server dei download non è configurato: aprilo dalla scheda in alto e '
-          'incolla indirizzo e chiave.',
-      'unauthorized' => 'Il server ha rifiutato la chiave: controllala nelle impostazioni del server.',
-      'rate_limited' => 'Hai raggiunto il limite di download all\'ora: riprova più tardi.',
-      'busy' => 'Il server è occupato con altri download: riprova tra qualche minuto.',
-      'bad_id' => 'Questo non sembra il link di un video di YouTube.',
-      'age_restricted' => 'Il video è vietato ai minori: YouTube non lo dà senza accesso.',
-      'blocked' => 'YouTube ha rifiutato il server anche cambiando indirizzo più volte: riprova più tardi.',
-      'private' => 'Il video è privato.',
-      'members' => 'Il video è riservato ai membri del canale.',
-      'too_big' => 'L\'audio di questo video è troppo grande per il server.',
-      'rejected' => 'Le dirette e i video più lunghi di 4 ore non si possono scaricare.',
-      'no_m4a' => 'Questo video non ha un audio m4a da scaricare.',
-      'unavailable' => 'Il video non è disponibile: rimosso, o non visibile dal server.',
-      'network' => 'Il server non è riuscito a raggiungere YouTube: riprova tra poco.',
-      'exposed' => 'Il server ha fermato i download per proteggere il suo indirizzo: va controllato '
-          'prima di riprovare.',
-      'not_found' => 'Il server non ha più questo download (forse si è riavviato): riprova.',
-      'unreachable' => 'Il server non risponde: controlla la connessione e l\'indirizzo.',
-      'timeout' => 'Il server non ha risposto in tempo: riprova tra poco.',
-      'tls' => 'Il certificato del server non è valido: controlla l\'indirizzo.',
-      'bad_response' => 'Il server ha dato una risposta inattesa: controlla l\'indirizzo.',
-      _ => 'Il server non è riuscito a scaricare questo video ($code).',
-    };
+  'not_configured' =>
+    'Il server dei download non è configurato: aprilo dalla scheda in alto e '
+        'incolla indirizzo e chiave.',
+  'unauthorized' => 'Il server ha rifiutato la chiave: controllala nelle impostazioni del server.',
+  'rate_limited' =>
+    'Hai raggiunto il limite di download all\'ora: riprova più tardi.',
+  'busy' =>
+    'Il server è occupato con altri download: riprova tra qualche minuto.',
+  'bad_id' => 'Questo non sembra il link di un video di YouTube.',
+  'age_restricted' =>
+    'Il video è vietato ai minori: YouTube non lo dà senza accesso.',
+  'blocked' => 'YouTube ha rifiutato il server anche cambiando indirizzo più volte: riprova più tardi.',
+  'private' => 'Il video è privato.',
+  'members' => 'Il video è riservato ai membri del canale.',
+  'too_big' => 'L\'audio di questo video è troppo grande per il server.',
+  'rejected' =>
+    'Le dirette e i video più lunghi di 4 ore non si possono scaricare.',
+  'no_m4a' => 'Questo video non ha un audio m4a da scaricare.',
+  'unavailable' =>
+    'Il video non è disponibile: rimosso, o non visibile dal server.',
+  'network' =>
+    'Il server non è riuscito a raggiungere YouTube: riprova tra poco.',
+  'exposed' =>
+    'Il server ha fermato i download per proteggere il suo indirizzo: va controllato '
+        'prima di riprovare.',
+  'not_found' =>
+    'Il server non ha più questo download (forse si è riavviato): riprova.',
+  'unreachable' =>
+    'Il server non risponde: controlla la connessione e l\'indirizzo.',
+  'timeout' => 'Il server non ha risposto in tempo: riprova tra poco.',
+  'tls' => 'Il certificato del server non è valido: controlla l\'indirizzo.',
+  'bad_response' =>
+    'Il server ha dato una risposta inattesa: controlla l\'indirizzo.',
+  _ => 'Il server non è riuscito a scaricare questo video ($code).',
+};

@@ -9,6 +9,7 @@ class Track {
     required this.audioFile,
     required this.addedAt,
     this.coverFile,
+    this.tags = const [],
   });
 
   /// Id del video YouTube: identifica il brano e dà il nome ai suoi file.
@@ -18,6 +19,7 @@ class Track {
   final Duration duration;
   final String audioFile;
   final String? coverFile;
+  final List<String> tags;
   final DateTime addedAt;
 
   factory Track.fromJson(Map<String, dynamic> j) => Track(
@@ -27,6 +29,7 @@ class Track {
         duration: Duration(milliseconds: j['durationMs'] as int),
         audioFile: j['audioFile'] as String,
         coverFile: j['coverFile'] as String?,
+        tags: (j['tags'] as List<dynamic>?)?.cast<String>() ?? const [],
         addedAt: DateTime.parse(j['addedAt'] as String),
       );
 
@@ -37,8 +40,15 @@ class Track {
         'durationMs': duration.inMilliseconds,
         'audioFile': audioFile,
         'coverFile': coverFile,
+        'tags': tags,
         'addedAt': addedAt.toIso8601String(),
       };
+
+  Track copyWith({String? title, String? artist, String? coverFile, List<String>? tags}) => Track(
+        id: id, title: title ?? this.title, artist: artist ?? this.artist,
+        duration: duration, audioFile: audioFile, addedAt: addedAt,
+        coverFile: coverFile ?? this.coverFile, tags: tags ?? this.tags,
+      );
 }
 
 class Playlist {

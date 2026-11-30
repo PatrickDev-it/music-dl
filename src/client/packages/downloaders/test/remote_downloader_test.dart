@@ -30,6 +30,8 @@ class FakeServer {
 
   /// POST risponde con un redirect.
   bool redirect = false;
+  List<int>? cover;
+  bool badCover = false;
 
   final requests = <String>[];
   final ranges = <String?>[];
@@ -55,6 +57,7 @@ class FakeServer {
         'size': state == 'done' ? audio.length : null,
         'error': error == null ? null : {'code': error},
         'thumbnails': ['http://127.0.0.1:1/none.jpg'],
+        if (cover != null && state == 'done') 'cover_size': cover!.length,
       };
 
   Future<void> _json(HttpResponse r, int status, Object body) async {
@@ -94,6 +97,13 @@ class FakeServer {
       return _json(r, 200, states[_read]);
     }
     if (q.method == 'GET' && path == '/v1/jobs/$_jobId/audio') return _audio(q);
+    if (q.method == 'GET' && path == '/v1/jobs/$_jobId/cover') {
+      final data = badCover ? List<int>.filled(cover!.length, 0) : cover!;
+      r.headers.contentType = ContentType('image', 'webp');
+      r.contentLength = data.length;
+      r.add(data);
+      return r.close();
+    }
     if (q.method == 'DELETE' && path == '/v1/jobs/$_jobId') {
       deleted = true;
       r.statusCode = 204;
@@ -187,6 +197,25 @@ void main() {
     for (var i = 1; i < progress.length; i++) {
       expect(progress[i], greaterThanOrEqualTo(progress[i - 1]), reason: 'la barra non torna indietro');
     }
+  });
+
+  test('riceve la cover del server prima di cancellare il job', () async {
+    server.cover = ascii.encode('RIFF1234WEBPpicture');
+    server.states = [server.job('done')];
+    final got = await downloader().download(_video, tmp, (_) {});
+    expect(got.coverBytes, server.cover);
+    expect(server.requests.indexOf('GET /v1/jobs/$_jobId/cover'),
+        lessThan(server.requests.indexOf('DELETE /v1/jobs/$_jobId')));
+  });
+
+  test('cover non valida non blocca audio e conserva il fallback', () async {
+    server.cover = ascii.encode('RIFF1234WEBPpicture');
+    server.badCover = true;
+    server.states = [server.job('done')];
+    final got = await downloader().download(_video, tmp, (_) {});
+    expect(got.coverBytes, isNull);
+    expect(got.thumbnailUrls, isNotEmpty);
+    expect(server.deleted, isTrue);
   });
 
   test('un job fallito sul server diventa il suo messaggio, senza file e con il job cancellato', () async {

@@ -5,6 +5,7 @@ import 'package:playback/playback.dart';
 import 'package:scoped/scoped.dart';
 
 import 'covers.dart';
+import 'edit_track.dart';
 
 /// Riga di un brano. [playlist] va passata quando la riga sta dentro una playlist,
 /// per offrire "Rimuovi da questa playlist" nel menu.
@@ -82,6 +83,14 @@ Future<void> showTrackMenu(BuildContext context, Track track, {Playlist? playlis
           subtitle: Text(track.artist, maxLines: 1, overflow: TextOverflow.ellipsis),
         ),
         const Divider(),
+        ListTile(
+          leading: const Icon(Icons.edit_outlined),
+          title: const Text('Modifica brano'),
+          onTap: () {
+            Navigator.pop(sheet);
+            showEditTrackSheet(context, track);
+          },
+        ),
         ListTile(
           leading: const Icon(Icons.playlist_add_rounded),
           title: const Text('Aggiungi a playlist'),

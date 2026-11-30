@@ -11,6 +11,7 @@ import 'package:music_library/music_library.dart';
 /// barra di avanzamento non fa ridisegnare tutta l'app.
 class PlayerController extends ChangeNotifier {
   PlayerController(this._library) {
+    _library.addListener(_libraryChanged);
     for (final stream in [
       _player.currentIndexStream,
       _player.playerStateStream,
@@ -38,8 +39,11 @@ class PlayerController extends ChangeNotifier {
 
   Track? get current {
     final i = _player.currentIndex;
-    return i != null && i < _queue.length ? _queue[i] : null;
+    if (i == null || i >= _queue.length) return null;
+    return _library.byId(_queue[i].id) ?? _queue[i];
   }
+
+  void _libraryChanged() => notifyListeners();
 
   bool get playing => _player.playing;
   bool get shuffle => _player.shuffleModeEnabled;
@@ -123,6 +127,7 @@ class PlayerController extends ChangeNotifier {
 
   @override
   void dispose() {
+    _library.removeListener(_libraryChanged);
     for (final s in _subscriptions) {
       s.cancel();
     }

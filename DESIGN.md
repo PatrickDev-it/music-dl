@@ -95,6 +95,7 @@ components:
     backgroundColor: "{colors.chip-light}"
     textColor: "{colors.chip-accent}"
     rounded: "{rounded.pill}"
+    size: "56px"
   add-disc:
     backgroundColor: "{colors.ink-light}"
     textColor: "{colors.bg-light}"
@@ -126,7 +127,7 @@ La libreria locale è un palco: le copertine sono la scena, l'interfaccia è un 
 Il carattere è calmo e molto arrotondato: raggi grandi (14/20/28 e pillole piene), titoli Inter bold con tracking stretto, ombre morbide in chiaro e filetti sottili in scuro. Il riferimento è l'immagine "White Mode / Dark Mode" fornita dall'utente. L'aspetto è identico su iOS e Android. Chiaro e scuro seguono il sistema e sono entrambi di prima classe; un tondo in alto a destra della Home li alterna per la sessione corrente.
 
 **Key Characteristics:**
-- Due pillole di vetro sfocato in basso (mini player sopra, navigazione sotto), dello stesso materiale.
+- Due superfici di vetro in basso: il player sopra la navigazione si compatta al centro tra due controlli laterali; senza brano resta soltanto il comando destro.
 - Un solo accento rosso, riservato allo stato attivo; pulsanti principali a inchiostro pieno (nero in chiaro, bianco in scuro).
 - Neutri puri (#FFFFFF / #000000) come fondo, mai grigio sporco.
 - Copertine a tutto campo; testo su foto sempre bianco con sfumatura scura sotto.
@@ -143,7 +144,7 @@ Neutri puri più un solo rosso. Ogni valore sta in `src/client/packages/design/l
 - **Fondo Puro** (#FFFFFF chiaro, #000000 scuro): sfondo di ogni schermata.
 - **Superficie** (#F3F3F5 chiaro, #181818 scuro): campi, pillola di ricerca, segnaposto, tondo del tema.
 - **Superficie Alta** (#FFFFFF chiaro, #252525 scuro): sheet, dialoghi, menu.
-- **Vetro** (bianco 90% in chiaro, #1C1C1C 90% in scuro; token `floating`): corpo delle pillole galleggianti, con blur sotto.
+- **Vetro** (bianco 70% in chiaro, #1C1C1C 62% in scuro; token `floating`): corpo delle pillole galleggianti, con blur sotto.
 - **Filetto** (#E4E4E8 chiaro, #2E2E2E scuro): bordo delle pillole, divisori; separa, non comunica.
 - **Traccia** (#888890 chiaro, #6A6A6A scuro): parte vuota di barre e puntini; è un segnale, quindi almeno 3:1 sul fondo.
 - **Inchiostro** (#0B0B0D chiaro, #FAFAFA scuro): testo, pulsanti pieni, pagina corrente dei puntini, thumb dello slider.
@@ -155,9 +156,9 @@ Neutri puri più un solo rosso. Ogni valore sta in `src/client/packages/design/l
 Contrasti dichiarati in theme.dart: testo su fondo 19.7:1 (chiaro) e 20.1:1 (scuro); testo attenuato 5.3:1 chiaro e 9.6:1 scuro; accento su fondo 5.6:1 e 6.9:1; chip-accent su capsula 4.9:1 e 5.6:1; traccia su fondo 3.5:1 e 3.9:1.
 
 ### Named Rules
-**The One Red Rule.** Il rosso significa "attivo o selezionato", mai decorazione. Compare solo su: capsula della tab, tab "+" selezionata, titolo del brano in corso, anello di avanzamento, shuffle/ripetizione attivi, spunta di appartenenza alla playlist.
+**The One Red Rule.** Il rosso significa "attivo o selezionato", mai decorazione. Compare solo su: icona ed etichetta della tab, tab "+" selezionata, titolo del brano in corso, anello di avanzamento, shuffle/ripetizione attivi, spunta di appartenenza alla playlist.
 
-**The Never-Colour-Alone Rule.** Lo stato attivo non è solo rosso: la tab attiva ha capsula e icona piena, shuffle e ripetizione hanno anche un puntino, il brano in corso mostra l'icona equalizzatore.
+**The Never-Colour-Alone Rule.** Lo stato attivo non è solo rosso: la tab attiva ha un disco circolare e icona piena, shuffle e ripetizione hanno anche un puntino, il brano in corso mostra l'icona equalizzatore.
 
 **The Pure Ground Rule.** Il fondo è #FFFFFF o #000000; le superfici sono grigi neutri senza tinta. Il colore dell'app sono le copertine.
 
@@ -186,7 +187,7 @@ Contrasti dichiarati in theme.dart: testo su fondo 19.7:1 (chiaro) e 20.1:1 (scu
 
 ## Layout
 
-Tre blocchi sovrapposti: contenuto che scorre, sfumatura del fondo, due pillole in basso. Le pillole stanno sopra il contenuto (`extendBody`); ogni lista termina con uno spazio di scorrimento (`ScrollEnd`, 24px più area sicura) perché l'ultima riga possa superarle. Margini orizzontali 16px. Scala di spaziatura da 8: 8, 16, 24, 32.
+Contenuto che scorre dietro le superfici di vetro in basso. Le pillole stanno sopra il contenuto (`extendBody`); ogni lista termina con uno spazio di scorrimento (`ScrollEnd`, 24px più area sicura) perché l'ultima riga possa superarle. Margini laterali e inferiori minimi 16px, aumentati se richiesto dalle aree sicure. Scala di spaziatura da 8: 8, 16, 24, 32.
 
 La Home dall'alto: saluto con tondo del tema (44px) a destra, pillola di ricerca alta 52px, carosello a pagine con card centrale larga al 76% (massimo 300px, altezza 1.12 volte la larghezza), vicine all'88% che si intravedono e si piegano all'indietro in prospettiva (rotazione di 0,5 rad attorno all'asse verticale), con un alone colorato dietro la card al centro, indicatore a pillola (28px la pagina corrente, 8px le altre; oltre 8 pagine diventa "3 / 12"), poi scaffale orizzontale di copertine da 132px e righe brano. Le righe brano hanno copertina 56px e padding 8/16.
 
@@ -197,7 +198,7 @@ A 344px di larghezza il mini player nasconde "precedente" (soglia 360px di pillo
 
 ## Elevation & Depth
 
-Ibrido, dichiarato per tema. In chiaro le pillole hanno ombra morbida (`0 10px 28px` nero 12%); in scuro l'ombra è trasparente e funziona il filetto da 1px. Le pillole sono vetro: blur 24 sigma su ciò che scorre sotto, riempimento al 90%, bordo filetto. Il player a schermo intero proietta la copertina con ombra ampia (`0 20px 40px`). Tutto il resto è piatto: le superfici si distinguono per tono, non per ombra. L'unica luce che non è ombra è l'alone del carosello della Home: dietro la card al centro, la sua stessa copertina sfocata (sigma 30), più satura (×1,9), spostata di 24px in basso e larga come la card, con opacità 1 in scuro e 0,85 in chiaro. Si accende quando la card arriva al centro (curva quadratica sulla distanza dal centro) e si spegne quando esce, quindi durante lo scorrimento due aloni si fondono. È il riferimento "aura" dell'immagine di partenza; non sta mai dietro altro.
+Ibrido, dichiarato per tema. In chiaro le pillole hanno ombra morbida (`0 10px 28px` nero 12%); in scuro l'ombra è trasparente e funziona il filetto da 1px. Le pillole sono vetro: blur 8 sigma su ciò che scorre sotto, rifrazione sui bordi con shader quando supportato da Impeller, fallback a blur sugli altri renderer, riempimento traslucido, riflesso superiore tenue e bordo sottile. Il player a schermo intero proietta la copertina con ombra ampia (`0 20px 40px`). Tutto il resto è piatto: le superfici si distinguono per tono, non per ombra. L'unica luce che non è ombra è l'alone del carosello della Home: dietro la card al centro, la sua stessa copertina sfocata (sigma 30), più satura (×1,9), spostata di 24px in basso e larga come la card, con opacità 1 in scuro e 0,85 in chiaro. Si accende quando la card arriva al centro (curva quadratica sulla distanza dal centro) e si spegne quando esce, quindi durante lo scorrimento due aloni si fondono. È il riferimento "aura" dell'immagine di partenza; non sta mai dietro altro.
 
 ### Shadow Vocabulary
 - **Pillola** (`0 10px 28px` colore `shadow`: nero 12% chiaro, trasparente scuro): mini player e barra di navigazione.
@@ -230,10 +231,10 @@ Tutto è molto arrotondato. Copertine nelle righe 14px, copertine di scaffale e 
 - **Focus:** bordo inchiostro 1.5px. **Errore:** bordo pericolo 1.5px.
 
 ### Navigation
-Barra a pillola di vetro alta 68px, cinque voci in ordine fisso: Home, Cerca, "+", Libreria, Playlist. La voce attiva sta in una capsula (token `chip`) con icona piena e nome in `chipAccent`, 200ms easeOutCubic; le altre sono icone outline in testo attenuato. Il "+" è un disco da 52px a inchiostro pieno, rosso con glifo bianco quando la tab è attiva.
+Barra a pillola di vetro alta 60px come il player, cinque voci in ordine fisso: Home, Cerca, "+", Libreria, Playlist. La voce attiva ha una capsula orizzontale traslucida alta 46px e larga fino a 76px, a 7px dai bordi verticali e, nelle sezioni agli estremi, dal bordo laterale (testo al 16% in scuro, 8% in chiaro); contiene icona da 27px ed etichetta, entrambe in `accent`. Le voci sono distribuite uniformemente; la capsula scorre tra tutte le tab in 400ms easeInOutCubic, raggiunge il pulsante + e assume il suo colore (movimento disattivato con le animazioni ridotte); le altre sono icone in testo attenuato. Il "+" è un disco da 52px a inchiostro pieno, sporgente di 10px sopra la barra, rosso con glifo `onAccent` quando la tab è attiva.
 
 ### Mini player
-Pillola di vetro alta 64px sopra la barra, copertina 44px (raggio 12), titolo 14/600, artista 12, disco play con anello di avanzamento rosso 2.5px, "successivo" (e "precedente" sopra i 360px). Appare e scompare con AnimatedSize 200ms.
+Pillola di vetro alta 60px sopra la barra, copertina 40px (raggio 12), titolo 14/600, artista 12, disco play con anello di avanzamento rosso 2.5px, "successivo" (e "precedente" sopra i 360px). Durante lo scroll la barra si restringe verso il comando destro e il player scende al centro riducendosi a 52px; il movimento segue il gesto e si inverte immediatamente. Con un brano caricato compare il controllo ambiente a sinistra; senza brano resta solo il comando destro per riaprire la navigazione. Le animazioni ridotte rispettano la preferenza di sistema. Il controllo ambiente segnala che oggi esiste solo Musica.
 
 ### Cards / Containers
 - **Card in evidenza:** "Mix casuale" mostra una sola foto (l'ultimo brano aggiunto), le playlist la loro copertina; raggio 28, a tutto campo, sfumatura nera dal 42% in giù, titolo bianco 22/700, sottotitolo 13 bianco 80%, "Riproduci" bianco in basso a destra.

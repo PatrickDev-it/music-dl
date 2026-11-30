@@ -28,7 +28,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color bg;
   final Color surface; // campi, righe in rilievo, segnaposto
   final Color surfaceHigh; // sheet, dialoghi, menu
-  final Color floating; // pillole galleggianti (con trasparenza: sotto c'è il blur)
+  final Color floating; // vetro delle superfici galleggianti
   final Color hairline; // filetti: separano, non comunicano
   final Color track; // parte vuota di barre e puntini: un segnale, quindi ≥3:1 su bg
   final Color text;
@@ -49,7 +49,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     bg: Color(0xFFFFFFFF),
     surface: Color(0xFFF3F3F5),
     surfaceHigh: Color(0xFFFFFFFF),
-    floating: Color(0xE6FFFFFF),
+    floating: Color(0xB3FFFFFF),
     hairline: Color(0xFFE4E4E8),
     track: Color(0xFF888890),
     text: Color(0xFF0B0B0D),
@@ -71,7 +71,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
     bg: Color(0xFF000000),
     surface: Color(0xFF181818),
     surfaceHigh: Color(0xFF252525),
-    floating: Color(0xE61C1C1C),
+    floating: Color(0x9E1C1C1C),
     hairline: Color(0xFF2E2E2E),
     track: Color(0xFF6A6A6A),
     text: Color(0xFFFAFAFA),

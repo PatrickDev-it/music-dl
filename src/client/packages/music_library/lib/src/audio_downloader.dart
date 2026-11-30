@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 /// Errore leggibile dall'utente (link non valido, rete assente, yt-dlp mancante...).
 class DownloadException implements Exception {
@@ -18,6 +19,7 @@ class DownloadedAudio {
     required this.duration,
     required this.audioFile,
     this.thumbnailUrls = const [],
+    this.coverBytes,
   });
 
   final String id;
@@ -30,6 +32,9 @@ class DownloadedAudio {
 
   /// Copertine possibili, dalla migliore: la prima che risponde viene salvata.
   final List<String> thumbnailUrls;
+
+  /// WebP già elaborato dal server, se disponibile.
+  final Uint8List? coverBytes;
 }
 
 abstract interface class AudioDownloader {
